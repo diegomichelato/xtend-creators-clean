@@ -220,6 +220,35 @@ export const campaigns = pgTable("campaigns", {
   abTestNotes: text("ab_test_notes"), // Notes on test configuration
 });
 
+// AI-generated creator video scripts
+export const videoScripts = pgTable("video_scripts", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  creatorId: integer("creator_id").notNull().references(() => creators.id, { onDelete: "cascade" }),
+  campaignId: integer("campaign_id").references(() => campaigns.id, { onDelete: "set null" }),
+  hookText: text("hook_text").notNull(),
+  bodyText: text("body_text").notNull(),
+  ctaText: text("cta_text").notNull(),
+  onScreenText: jsonb("on_screen_text").$type<string[]>().notNull().default([]),
+  brollNotes: jsonb("broll_notes").$type<string[]>().notNull().default([]),
+  modelUsed: varchar("model_used", { length: 120 }).notNull(),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+export const insertVideoScriptSchema = createInsertSchema(videoScripts).pick({
+  creatorId: true,
+  campaignId: true,
+  hookText: true,
+  bodyText: true,
+  ctaText: true,
+  onScreenText: true,
+  brollNotes: true,
+  modelUsed: true,
+});
+
+export type VideoScript = typeof videoScripts.$inferSelect;
+export type InsertVideoScript = z.infer<typeof insertVideoScriptSchema>;
+
 export const insertCampaignSchema = createInsertSchema(campaigns).pick({
   name: true,
   objective: true,
@@ -560,6 +589,7 @@ export const usersRelations = relations(users, ({ many }) => ({
 export const creatorsRelations = relations(creators, ({ one, many }) => ({
   user: one(users, { fields: [creators.userId], references: [users.id] }),
   campaigns: many(campaigns),
+  videoScripts: many(videoScripts),
   creatorEmailAccounts: many(creatorEmailAccounts),
   whiteboardCollaborations: many(whiteboardCollaborators),
   whiteboardElements: many(whiteboardElements, { relationName: 'elementCreator' }),
@@ -589,9 +619,15 @@ export const contactListEntriesRelations = relations(contactListEntries, ({ one 
 export const campaignsRelations = relations(campaigns, ({ one, many }) => ({
   user: one(users, { fields: [campaigns.userId], references: [users.id] }),
   creator: one(creators, { fields: [campaigns.creatorId], references: [creators.id] }),
+  videoScripts: many(videoScripts),
   contactList: one(contactLists, { fields: [campaigns.contactListId], references: [contactLists.id] }),
   emails: many(emails),
   whiteboards: many(whiteboards),
+}));
+
+export const videoScriptsRelations = relations(videoScripts, ({ one }) => ({
+  creator: one(creators, { fields: [videoScripts.creatorId], references: [creators.id] }),
+  campaign: one(campaigns, { fields: [videoScripts.campaignId], references: [campaigns.id] }),
 }));
 
 export const emailAccountsRelations = relations(emailAccounts, ({ one, many }) => ({

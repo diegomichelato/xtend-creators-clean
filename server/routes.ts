@@ -1,4 +1,6 @@
 import { registerGmailRoutes } from "./routes/gmailRoutes";
+import { registerVideoScriptRoutes } from "./routes/videoScriptRoutes";
+import { setAuthCookie } from "./auth/videoScriptAuth";
 import express, { type Express } from "express";
 import path from "path";
 import { fileURLToPath } from 'url';
@@ -227,6 +229,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Ensure JSON body parsing middleware is set up
   app.use(express.json({ limit: '50mb' }));
   app.use(express.urlencoded({ extended: true, limit: '50mb' }));
+  registerVideoScriptRoutes(app);
   registerGmailRoutes(app);
   
   // *** AUTHENTICATION ROUTES ***
@@ -263,6 +266,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
           error: 'Invalid username or password'
         });
       }
+
+      setAuthCookie(res, user);
       
       // Return user data without exposing sensitive information
       return res.json({

@@ -36,7 +36,11 @@ export function getCurrentUser() {
   }
 }
 
-export function logout() {
+export async function logout() {
+  await fetch('/api/auth/logout', {
+    method: 'POST',
+    credentials: 'include',
+  }).catch(() => undefined);
   localStorage.removeItem('user');
   window.location.href = '/';
 }

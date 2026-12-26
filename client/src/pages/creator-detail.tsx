@@ -43,6 +43,7 @@ import React from "react";
 import { useToast } from "@/hooks/use-toast";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import { Creator } from "@shared/schema";
+import { VideoScriptsPanel } from "@/components/creator/video-scripts-panel";
 
 export default function CreatorDetail() {
   const params = useParams();
@@ -850,8 +851,9 @@ export default function CreatorDetail() {
             {/* Creator Operations Section */}
             {activeSection === "operations" && (
               <>
-                <TabsList className="grid w-full grid-cols-7 bg-muted">
+                <TabsList className="grid w-full grid-cols-8 bg-muted">
                   <TabsTrigger value="campaigns" className="text-xs">Campaigns</TabsTrigger>
+                  <TabsTrigger value="video-scripts" className="text-xs">Video Scripts</TabsTrigger>
                   <TabsTrigger value="proposals" className="text-xs">Proposals</TabsTrigger>
                   <TabsTrigger value="outbound" className="text-xs">Outbound</TabsTrigger>
                   <TabsTrigger value="inbound" className="text-xs">Inbound</TabsTrigger>
@@ -887,6 +889,14 @@ export default function CreatorDetail() {
                       </div>
                     </CardContent>
                   </Card>
+                </TabsContent>
+
+                <TabsContent value="video-scripts" className="space-y-6">
+                  <VideoScriptsPanel
+                    creatorId={creatorId || ""}
+                    creatorName={creator.name}
+                    campaigns={Array.isArray(campaigns) ? campaigns as any : []}
+                  />
                 </TabsContent>
 
                 {/* Proposals Tab */}
